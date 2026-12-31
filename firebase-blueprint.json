@@ -1,0 +1,447 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Informations de profil privees de l'utilisateur connecte.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "ChannelKit": {
+      "title": "ChannelKit",
+      "description": "Kit complet de creation de chaine synchronise dans le cloud (sans images base64).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "niche": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "region": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "tone": {
+          "type": "string",
+          "enum": ["professionnel", "dynamique", "educatif", "premium"]
+        },
+        "networks": {
+          "type": "array"
+        },
+        "selectedNameIndex": {
+          "type": "number"
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "positioningSummary": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "nameIdeas": {
+          "type": "array"
+        },
+        "platformBios": {
+          "type": "array"
+        },
+        "seoKeywords": {
+          "type": "array"
+        },
+        "channelTags": {
+          "type": "array"
+        },
+        "hashtags": {
+          "type": "array"
+        },
+        "contentPillars": {
+          "type": "array"
+        },
+        "visualDirection": {
+          "type": "object"
+        },
+        "launchChecklist": {
+          "type": "array"
+        },
+        "completedChecks": {
+          "type": "array"
+        },
+        "createdAtIso": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "niche",
+        "region",
+        "tone",
+        "networks",
+        "selectedNameIndex",
+        "tagline",
+        "positioningSummary",
+        "nameIdeas",
+        "platformBios",
+        "seoKeywords",
+        "channelTags",
+        "hashtags",
+        "contentPillars",
+        "visualDirection",
+        "launchChecklist",
+        "completedChecks",
+        "createdAtIso",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AutopilotPlan": {
+      "title": "AutopilotPlan",
+      "description": "Calendrier editorial 14 ou 30 jours synchronise dans le cloud.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "handle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "durationDays": {
+          "type": "number"
+        },
+        "objective": {
+          "type": "string",
+          "enum": ["visibilite", "engagement", "acquisition"]
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "positioning": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "optimizedBio": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "pinnedComment": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "recommendedIntensity": {
+          "type": "number"
+        },
+        "allocations": {
+          "type": "array"
+        },
+        "calendar": {
+          "type": "array"
+        },
+        "engagementRoutines": {
+          "type": "array"
+        },
+        "completedIndices": {
+          "type": "array"
+        },
+        "createdAtIso": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "topic",
+        "handle",
+        "durationDays",
+        "objective",
+        "title",
+        "positioning",
+        "optimizedBio",
+        "pinnedComment",
+        "recommendedIntensity",
+        "allocations",
+        "calendar",
+        "engagementRoutines",
+        "completedIndices",
+        "createdAtIso",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChannelAudit": {
+      "title": "ChannelAudit",
+      "description": "Audit SEO et strategie d'une chaine existante.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "handleOrName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "networkId": {
+          "type": "string",
+          "enum": ["instagram", "tiktok", "youtube", "linkedin", "x", "facebook"]
+        },
+        "topic": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "currentBio": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "score": {
+          "type": "number"
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "strengths": {
+          "type": "array"
+        },
+        "issues": {
+          "type": "array"
+        },
+        "rewrittenBio": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "quickWins": {
+          "type": "array"
+        },
+        "contentAngles": {
+          "type": "array"
+        },
+        "createdAtIso": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "handleOrName",
+        "networkId",
+        "topic",
+        "currentBio",
+        "score",
+        "summary",
+        "strengths",
+        "issues",
+        "rewrittenBio",
+        "quickWins",
+        "contentAngles",
+        "createdAtIso",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VideoScript": {
+      "title": "VideoScript",
+      "description": "Script video court pour Reels, Shorts ou TikTok.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "networkId": {
+          "type": "string",
+          "enum": ["instagram", "tiktok", "youtube"]
+        },
+        "durationSec": {
+          "type": "number"
+        },
+        "tone": {
+          "type": "string",
+          "enum": ["professionnel", "dynamique", "educatif", "premium"]
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "hook": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "beats": {
+          "type": "array"
+        },
+        "cta": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "hashtags": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "filmingTips": {
+          "type": "array"
+        },
+        "createdAtIso": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "topic",
+        "networkId",
+        "durationSec",
+        "tone",
+        "title",
+        "hook",
+        "beats",
+        "cta",
+        "caption",
+        "hashtags",
+        "filmingTips",
+        "createdAtIso",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profile/{docId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Profil prive (docId fixe 'info') accessible uniquement au proprietaire."
+    },
+    "/users/{userId}/channelKits/{kitId}": {
+      "schema": { "$ref": "#/entities/ChannelKit" },
+      "description": "Kits de creation de chaine appartenant a l'utilisateur."
+    },
+    "/users/{userId}/autopilotPlans/{planId}": {
+      "schema": { "$ref": "#/entities/AutopilotPlan" },
+      "description": "Plans editoriaux 14/30 jours appartenant a l'utilisateur."
+    },
+    "/users/{userId}/audits/{auditId}": {
+      "schema": { "$ref": "#/entities/ChannelAudit" },
+      "description": "Audits de chaine appartenant a l'utilisateur."
+    },
+    "/users/{userId}/scripts/{scriptId}": {
+      "schema": { "$ref": "#/entities/VideoScript" },
+      "description": "Scripts video courts appartenant a l'utilisateur."
+    }
+  }
+}

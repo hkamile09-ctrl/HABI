@@ -1,0 +1,313 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidEmail(val) {
+      return isBoundedString(val, 3, 160) && val.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+
+    function isValidPhotoUrl(val) {
+      return isBoundedString(val, 0, 500) && (val.size() == 0 || val.matches('^https://.*'));
+    }
+
+    function isStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is string);
+    }
+
+    function isNumberList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is number);
+    }
+
+    function isMapList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is map);
+    }
+
+    // Validation blueprint: UserProfile (PII isolated under /users/{userId}/profile/info)
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['ownerId', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'displayName', 'email', 'photoURL', 'createdAt', 'updatedAt'])
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isBoundedString(data.displayName, 0, 120)
+        && isValidEmail(data.email)
+        && data.email == request.auth.token.email
+        && (!('photoURL' in data) || isValidPhotoUrl(data.photoURL))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation blueprint: ChannelKit
+    function isValidChannelKit(data, userId, kitId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'niche', 'region', 'tone', 'networks',
+          'selectedNameIndex', 'tagline', 'positioningSummary', 'nameIdeas',
+          'platformBios', 'seoKeywords', 'channelTags', 'hashtags',
+          'contentPillars', 'visualDirection', 'launchChecklist',
+          'completedChecks', 'createdAtIso', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'niche', 'region', 'tone', 'networks',
+          'selectedNameIndex', 'tagline', 'positioningSummary', 'nameIdeas',
+          'platformBios', 'seoKeywords', 'channelTags', 'hashtags',
+          'contentPillars', 'visualDirection', 'launchChecklist',
+          'completedChecks', 'createdAtIso', 'createdAt', 'updatedAt'
+        ])
+        && data.id == kitId
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isBoundedString(data.niche, 1, 300)
+        && isBoundedString(data.region, 0, 120)
+        && data.tone in ['professionnel', 'dynamique', 'educatif', 'premium']
+        && isStringList(data.networks, 6)
+        && data.networks.hasOnly(['instagram', 'tiktok', 'youtube', 'linkedin', 'x', 'facebook'])
+        && data.selectedNameIndex is int && data.selectedNameIndex >= 0 && data.selectedNameIndex <= 20
+        && isBoundedString(data.tagline, 0, 300)
+        && isBoundedString(data.positioningSummary, 0, 1200)
+        && isMapList(data.nameIdeas, 10)
+        && isMapList(data.platformBios, 6)
+        && isStringList(data.seoKeywords, 25)
+        && isStringList(data.channelTags, 30)
+        && isStringList(data.hashtags, 25)
+        && isMapList(data.contentPillars, 6)
+        && data.visualDirection is map
+        && data.visualDirection.keys().hasAll(['palette', 'avatarIdea', 'bannerIdea'])
+        && data.visualDirection.keys().hasOnly(['palette', 'avatarIdea', 'bannerIdea'])
+        && isBoundedString(data.visualDirection.palette, 0, 200)
+        && isBoundedString(data.visualDirection.avatarIdea, 0, 240)
+        && isBoundedString(data.visualDirection.bannerIdea, 0, 240)
+        && isStringList(data.launchChecklist, 15)
+        && isNumberList(data.completedChecks, 15)
+        && isBoundedString(data.createdAtIso, 0, 40)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation blueprint: AutopilotPlan (14 or 30 days)
+    function isValidAutopilotPlan(data, userId, planId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'topic', 'handle', 'durationDays', 'objective',
+          'title', 'positioning', 'optimizedBio', 'pinnedComment',
+          'recommendedIntensity', 'allocations', 'calendar',
+          'engagementRoutines', 'completedIndices', 'createdAtIso',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'topic', 'handle', 'durationDays', 'objective',
+          'title', 'positioning', 'optimizedBio', 'pinnedComment',
+          'recommendedIntensity', 'allocations', 'calendar',
+          'engagementRoutines', 'completedIndices', 'createdAtIso',
+          'createdAt', 'updatedAt'
+        ])
+        && data.id == planId
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isBoundedString(data.topic, 1, 300)
+        && isBoundedString(data.handle, 0, 120)
+        && data.durationDays is int && data.durationDays in [14, 30]
+        && data.objective in ['visibilite', 'engagement', 'acquisition']
+        && isBoundedString(data.title, 0, 240)
+        && isBoundedString(data.positioning, 0, 1200)
+        && isBoundedString(data.optimizedBio, 0, 1000)
+        && isBoundedString(data.pinnedComment, 0, 800)
+        && data.recommendedIntensity is number && data.recommendedIntensity >= 0 && data.recommendedIntensity <= 200
+        && isMapList(data.allocations, 6)
+        && isMapList(data.calendar, 35)
+        && isMapList(data.engagementRoutines, 12)
+        && isNumberList(data.completedIndices, 35)
+        && isBoundedString(data.createdAtIso, 0, 40)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation blueprint: ChannelAudit
+    function isValidChannelAudit(data, userId, auditId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'handleOrName', 'networkId', 'topic', 'currentBio',
+          'score', 'summary', 'strengths', 'issues', 'rewrittenBio',
+          'quickWins', 'contentAngles', 'createdAtIso', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'handleOrName', 'networkId', 'topic', 'currentBio',
+          'score', 'summary', 'strengths', 'issues', 'rewrittenBio',
+          'quickWins', 'contentAngles', 'createdAtIso', 'createdAt', 'updatedAt'
+        ])
+        && data.id == auditId
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isBoundedString(data.handleOrName, 1, 160)
+        && data.networkId in ['instagram', 'tiktok', 'youtube', 'linkedin', 'x', 'facebook']
+        && isBoundedString(data.topic, 0, 300)
+        && isBoundedString(data.currentBio, 0, 600)
+        && data.score is int && data.score >= 0 && data.score <= 100
+        && isBoundedString(data.summary, 0, 1200)
+        && isStringList(data.strengths, 10)
+        && isStringList(data.issues, 10)
+        && isBoundedString(data.rewrittenBio, 0, 1000)
+        && isStringList(data.quickWins, 10)
+        && isStringList(data.contentAngles, 10)
+        && isBoundedString(data.createdAtIso, 0, 40)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation blueprint: VideoScript
+    function isValidVideoScript(data, userId, scriptId) {
+      return data.keys().hasAll([
+          'id', 'ownerId', 'topic', 'networkId', 'durationSec', 'tone',
+          'title', 'hook', 'beats', 'cta', 'caption', 'hashtags',
+          'filmingTips', 'createdAtIso', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerId', 'topic', 'networkId', 'durationSec', 'tone',
+          'title', 'hook', 'beats', 'cta', 'caption', 'hashtags',
+          'filmingTips', 'createdAtIso', 'createdAt', 'updatedAt'
+        ])
+        && data.id == scriptId
+        && data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isBoundedString(data.topic, 1, 300)
+        && data.networkId in ['instagram', 'tiktok', 'youtube']
+        && data.durationSec is int && data.durationSec in [15, 30, 60]
+        && data.tone in ['professionnel', 'dynamique', 'educatif', 'premium']
+        && isBoundedString(data.title, 0, 200)
+        && isBoundedString(data.hook, 0, 400)
+        && isMapList(data.beats, 12)
+        && isBoundedString(data.cta, 0, 300)
+        && isBoundedString(data.caption, 0, 1000)
+        && isBoundedString(data.hashtags, 0, 400)
+        && isStringList(data.filmingTips, 10)
+        && isBoundedString(data.createdAtIso, 0, 40)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // User-scoped collections
+    match /users/{userId} {
+      allow read, write: if false;
+
+      match /profile/{docId} {
+        allow get: if isOwner(userId) && docId == 'info' && (resource == null || resource.data.ownerId == request.auth.uid);
+        allow list: if false;
+        allow create: if isVerified()
+          && isOwner(userId)
+          && docId == 'info'
+          && isValidUserProfile(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerified()
+          && isOwner(userId)
+          && docId == 'info'
+          && isValidUserProfile(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'photoURL', 'updatedAt']);
+        allow delete: if false;
+      }
+
+      match /channelKits/{kitId} {
+        allow get: if isOwner(userId) && isValidId(kitId) && (resource == null || resource.data.ownerId == request.auth.uid);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerified()
+          && isOwner(userId)
+          && isValidId(kitId)
+          && isValidChannelKit(incoming(), userId, kitId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerified()
+          && isOwner(userId)
+          && isValidId(kitId)
+          && isValidChannelKit(incoming(), userId, kitId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['selectedNameIndex', 'updatedAt'])
+            || incoming().diff(existing()).affectedKeys().hasOnly(['completedChecks', 'updatedAt'])
+          );
+        allow delete: if isVerified() && isOwner(userId) && isValidId(kitId) && existing().ownerId == request.auth.uid;
+      }
+
+      match /autopilotPlans/{planId} {
+        allow get: if isOwner(userId) && isValidId(planId) && (resource == null || resource.data.ownerId == request.auth.uid);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerified()
+          && isOwner(userId)
+          && isValidId(planId)
+          && isValidAutopilotPlan(incoming(), userId, planId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerified()
+          && isOwner(userId)
+          && isValidId(planId)
+          && isValidAutopilotPlan(incoming(), userId, planId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['completedIndices', 'updatedAt']);
+        allow delete: if isVerified() && isOwner(userId) && isValidId(planId) && existing().ownerId == request.auth.uid;
+      }
+
+      match /audits/{auditId} {
+        allow get: if isOwner(userId) && isValidId(auditId) && (resource == null || resource.data.ownerId == request.auth.uid);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerified()
+          && isOwner(userId)
+          && isValidId(auditId)
+          && isValidChannelAudit(incoming(), userId, auditId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if false;
+        allow delete: if isVerified() && isOwner(userId) && isValidId(auditId) && existing().ownerId == request.auth.uid;
+      }
+
+      match /scripts/{scriptId} {
+        allow get: if isOwner(userId) && isValidId(scriptId) && (resource == null || resource.data.ownerId == request.auth.uid);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerified()
+          && isOwner(userId)
+          && isValidId(scriptId)
+          && isValidVideoScript(incoming(), userId, scriptId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if false;
+        allow delete: if isVerified() && isOwner(userId) && isValidId(scriptId) && existing().ownerId == request.auth.uid;
+      }
+    }
+  }
+}

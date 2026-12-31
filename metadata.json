@@ -1,0 +1,6 @@
+{
+  "name": "Crescendo",
+  "description": "Vitrine 3D interactive pour amplifier l'engagement et la visibilité réelle sur les réseaux sociaux.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
